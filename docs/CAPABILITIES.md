@@ -11,7 +11,7 @@ Oura describes optical sensors for heart rate, HRV, respiration and overnight ox
 | Skin temperature and deviation | Temperature sensor and personal baseline | Not implemented; Apple sleeping wrist temperature is a different measurement |
 | Movement, activity, workouts, energy | Motion, heart rate, profiles and/or user input | Not implemented |
 | Sleep stages, timing, regularity and efficiency | Sensor signals and classification | Not implemented |
-| Readiness, resilience, recovery, sleep score | Derived estimates | Experimental placeholder heuristics, not validated |
+| Readiness, resilience, recovery, sleep score | Derived estimates | Readiness, resilience, and recovery are unavailable; sleep is an experimental duration-only estimate |
 | Stress and restorative time | Derived from multiple physiological signals | Not implemented |
 | Cardiovascular age and cardio capacity | Derived models and/or exercise tests | Not implemented |
 | Cycle and pregnancy insights | Temperature trends and user-provided information | Not implemented |

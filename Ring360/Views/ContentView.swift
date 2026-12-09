@@ -70,11 +70,11 @@ struct ContentView: View {
     }
 
     private var scoreGrid: some View {
-        let latest = data.latest
+        let latest = data.today
         return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-            ScoreTile(card: ScoreCard(title: "Readiness", score: WellnessScoring.readiness(for: latest), subtitle: "Local estimate", isEstimated: true))
-            ScoreTile(card: ScoreCard(title: "Recovery", score: WellnessScoring.recovery(for: latest), subtitle: "Local estimate", isEstimated: true))
-            ScoreTile(card: ScoreCard(title: "Resilience", score: WellnessScoring.resilience(history: data.snapshots), subtitle: "7-day estimate", isEstimated: true))
+            ScoreTile(card: ScoreCard(title: "Readiness", score: nil, subtitle: "Not available", isEstimated: true))
+            ScoreTile(card: ScoreCard(title: "Recovery", score: nil, subtitle: "Not available", isEstimated: true))
+            ScoreTile(card: ScoreCard(title: "Resilience", score: nil, subtitle: "Not available", isEstimated: true))
             ScoreTile(card: ScoreCard(title: "Sleep", score: latest?.sleepMinutes.map { min(100, Int(Double($0) / 480 * 100)) }, subtitle: "Duration-based estimate", isEstimated: true))
         }
     }
@@ -82,13 +82,14 @@ struct ContentView: View {
     private var measurements: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Measurements").font(.title2.bold())
-            MeasurementRow(name: "Heart rate", value: data.latest?.restingHeartRate.map { "\(Int($0)) bpm" } ?? "No data")
-            MeasurementRow(name: "HRV", value: data.latest?.hrv.map { "\(Int($0)) ms" } ?? "No data")
-            MeasurementRow(name: "Blood oxygen", value: data.latest?.bloodOxygen.map { String(format: "%.0f%%", $0) } ?? "No data")
-            MeasurementRow(name: "Temperature", value: data.latest?.temperatureDeviation.map { String(format: "%+.1f°", $0) } ?? "No data")
-            MeasurementRow(name: "Steps today", value: data.latest?.steps.map(String.init) ?? "No data")
-            MeasurementRow(name: "Sleep in last 24 hours", value: data.latest?.sleepMinutes.map { "\($0 / 60)h \($0 % 60)m" } ?? "No data")
-            if let latest = data.latest { Text("Source: \(latest.source.rawValue)").font(.caption).foregroundStyle(.secondary) }
+            MeasurementRow(name: "Resting heart rate", value: data.today?.restingHeartRate.map { "\(Int($0)) bpm" } ?? "No data")
+            MeasurementRow(name: "HRV", value: data.today?.hrv.map { "\(Int($0)) ms" } ?? "No data")
+            MeasurementRow(name: "Blood oxygen", value: data.today?.bloodOxygen.map { String(format: "%.0f%%", $0) } ?? "No data")
+            MeasurementRow(name: "Temperature", value: data.today?.temperatureDeviation.map { String(format: "%+.1f°", $0) } ?? "No data")
+            MeasurementRow(name: "Steps today", value: data.today?.steps.map(String.init) ?? "No data")
+            MeasurementRow(name: "Sleep in last 24 hours", value: data.today?.sleepMinutes.map { "\($0 / 60)h \($0 % 60)m" } ?? "No data")
+            if let latest = data.today { Text("Source: \(latest.source.rawValue) · imported \(latest.date.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary) }
+            if let error = data.storageError { Text(error).font(.footnote).foregroundStyle(.orange) }
             Button("Import from HealthKit") { Task { if await health.requestAuthorization() { data.save(await health.importToday()) } } }.buttonStyle(.bordered)
             if let message = health.authorizationMessage { Text(message).font(.footnote).foregroundStyle(.secondary) }
         }

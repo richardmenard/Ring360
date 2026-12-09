@@ -15,7 +15,7 @@ An offline-first SwiftUI research app for personal health data. It has safe Blue
 - The scanner only discovers nearby BLE accessories. It does not connect, pair, write characteristics, reset the ring, or touch firmware.
 - Battery, firmware, direct ring synchronization, background ring retrieval, fasting, metabolic tracking, charts, and sensor decoding are not implemented yet and must remain labeled unavailable until physical testing validates them.
 - Snapshots currently use `UserDefaults`; this is not a dedicated encrypted health database. Do not treat storage as release-ready. Pairing secrets must use Keychain.
-- The target declares `bluetooth-central`; actual background delivery requires a tested connected peripheral workflow.
+- Background Bluetooth synchronization is not enabled; it requires a tested connected peripheral workflow.
 
 ## Before implementing direct Oura support
 

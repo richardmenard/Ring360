@@ -3,13 +3,16 @@ import Foundation
 @MainActor
 final class RingDataStore: ObservableObject {
     @Published private(set) var snapshots: [DailySnapshot] = []
+    @Published private(set) var storageError: String?
     private let key = "ring360.dailySnapshots.v1"
 
     init() { load() }
 
     var latest: DailySnapshot? { snapshots.sorted { $0.date > $1.date }.first }
+    var today: DailySnapshot? { snapshots.filter { Calendar.current.isDateInToday($0.date) }.sorted { $0.date > $1.date }.first }
 
     func save(_ snapshot: DailySnapshot) {
+        guard storageError == nil else { return }
         guard snapshot.restingHeartRate != nil || snapshot.hrv != nil || snapshot.bloodOxygen != nil || snapshot.temperatureDeviation != nil || snapshot.steps != nil || snapshot.sleepMinutes != nil else { return }
         var merged = snapshot
         if let previous = snapshots.first(where: { Calendar.current.isDate($0.date, inSameDayAs: snapshot.date) && $0.source == snapshot.source }) {
@@ -26,9 +29,9 @@ final class RingDataStore: ObservableObject {
     }
 
     private func load() {
-        guard let data = UserDefaults.standard.data(forKey: key),
-              let decoded = try? JSONDecoder().decode([DailySnapshot].self, from: data) else { return }
-        snapshots = decoded
+        guard let data = UserDefaults.standard.data(forKey: key) else { return }
+        do { snapshots = try JSONDecoder().decode([DailySnapshot].self, from: data) }
+        catch { storageError = "Saved history could not be read. New imports are paused to protect it." }
     }
 
     private func persist() {
