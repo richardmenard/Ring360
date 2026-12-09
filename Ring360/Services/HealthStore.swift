@@ -12,13 +12,13 @@ final class HealthStore: ObservableObject {
             return false
         }
         let read: Set<HKObjectType> = [
-            HKQuantityType(.heartRate), HKQuantityType(.restingHeartRate), HKQuantityType(.heartRateVariabilitySDNN),
+            HKQuantityType(.restingHeartRate), HKQuantityType(.heartRateVariabilitySDNN),
             HKQuantityType(.oxygenSaturation), HKQuantityType(.stepCount),
-            HKCategoryType(.sleepAnalysis), HKQuantityType(.appleSleepingWristTemperature)
+            HKCategoryType(.sleepAnalysis)
         ]
         do {
             try await store.requestAuthorization(toShare: [], read: read)
-            authorizationMessage = "HealthKit access requested."
+            authorizationMessage = "HealthKit request completed. Available data will be imported."
             return true
         } catch {
             authorizationMessage = error.localizedDescription

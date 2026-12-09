@@ -11,8 +11,17 @@ final class RingDataStore: ObservableObject {
 
     func save(_ snapshot: DailySnapshot) {
         guard snapshot.restingHeartRate != nil || snapshot.hrv != nil || snapshot.bloodOxygen != nil || snapshot.temperatureDeviation != nil || snapshot.steps != nil || snapshot.sleepMinutes != nil else { return }
-        snapshots.removeAll { Calendar.current.isDate($0.date, inSameDayAs: snapshot.date) }
-        snapshots.append(snapshot)
+        var merged = snapshot
+        if let previous = snapshots.first(where: { Calendar.current.isDate($0.date, inSameDayAs: snapshot.date) && $0.source == snapshot.source }) {
+            merged.restingHeartRate = snapshot.restingHeartRate ?? previous.restingHeartRate
+            merged.hrv = snapshot.hrv ?? previous.hrv
+            merged.bloodOxygen = snapshot.bloodOxygen ?? previous.bloodOxygen
+            merged.temperatureDeviation = snapshot.temperatureDeviation ?? previous.temperatureDeviation
+            merged.steps = snapshot.steps ?? previous.steps
+            merged.sleepMinutes = snapshot.sleepMinutes ?? previous.sleepMinutes
+        }
+        snapshots.removeAll { Calendar.current.isDate($0.date, inSameDayAs: snapshot.date) && $0.source == snapshot.source }
+        snapshots.append(merged)
         persist()
     }
 
