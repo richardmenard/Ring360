@@ -13,6 +13,7 @@
 		A10000000000000000000005 /* HealthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* HealthStore.swift */; };
 		A10000000000000000000006 /* RingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* RingManager.swift */; };
 		A10000000000000000000007 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* ContentView.swift */; };
+		A10000000000000000000008 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000000A /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 /* Begin PBXFileReference section */
 		A20000000000000000000000 /* Ring360.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Ring360.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -25,6 +26,7 @@
 		A20000000000000000000007 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		A20000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000000000000000000009 /* Ring360.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Ring360.entitlements; sourceTree = "<group>"; };
+		A2000000000000000000000A /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 /* Begin PBXGroup section */
 		A30000000000000000000000 = {isa = PBXGroup; children = (A30000000000000000000001 /* Ring360 */, A30000000000000000000002 /* Products */); sourceTree = "<group>"; };
@@ -34,7 +36,7 @@
 		A30000000000000000000004 /* Models */ = {isa = PBXGroup; children = (A20000000000000000000002 /* RingMeasurement.swift */, A20000000000000000000003 /* WellnessScoring.swift */); path = Models; sourceTree = "<group>"; };
 		A30000000000000000000005 /* Services */ = {isa = PBXGroup; children = (A20000000000000000000004 /* RingDataStore.swift */, A20000000000000000000005 /* HealthStore.swift */, A20000000000000000000006 /* RingManager.swift */); path = Services; sourceTree = "<group>"; };
 		A30000000000000000000006 /* Views */ = {isa = PBXGroup; children = (A20000000000000000000007 /* ContentView.swift */); path = Views; sourceTree = "<group>"; };
-		A30000000000000000000007 /* Resources */ = {isa = PBXGroup; children = (A20000000000000000000008 /* Info.plist */); path = Resources; sourceTree = "<group>"; };
+		A30000000000000000000007 /* Resources */ = {isa = PBXGroup; children = (A20000000000000000000008 /* Info.plist */, A2000000000000000000000A /* PrivacyInfo.xcprivacy */); path = Resources; sourceTree = "<group>"; };
 /* End PBXGroup section */
 /* Begin PBXNativeTarget section */
 		A40000000000000000000000 /* Ring360 */ = {isa = PBXNativeTarget; buildConfigurationList = A60000000000000000000000 /* Build configuration list for PBXNativeTarget */; buildPhases = (A40000000000000000000001 /* Sources */, A40000000000000000000002 /* Frameworks */, A40000000000000000000003 /* Resources */); buildRules = (); dependencies = (); name = Ring360; productName = Ring360; productReference = A20000000000000000000000 /* Ring360.app */; productType = "com.apple.product-type.application"; };
@@ -43,7 +45,7 @@
 		A50000000000000000000000 /* Project object */ = {isa = PBXProject; attributes = { LastUpgradeCheck = 1600; TargetAttributes = { A40000000000000000000000 = { CreatedOnToolsVersion = 16.0; }; }; }; buildConfigurationList = A60000000000000000000001 /* Build configuration list for PBXProject */; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A30000000000000000000000; productRefGroup = A30000000000000000000002 /* Products */; projectDirPath = ""; projectRoot = ""; targets = (A40000000000000000000000 /* Ring360 */); };
 /* End PBXProject section */
 /* Begin PBXResourcesBuildPhase section */
-		A40000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A40000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000008 /* PrivacyInfo.xcprivacy in Resources */); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 /* Begin PBXSourcesBuildPhase section */
 		A40000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006, A10000000000000000000007); runOnlyForDeploymentPostprocessing = 0; };

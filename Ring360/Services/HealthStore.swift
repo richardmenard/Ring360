@@ -33,16 +33,24 @@ final class HealthStore: ObservableObject {
         async let steps = stepCount()
         async let sleep = sleepMinutes()
         let (heartValue, hrvValue, oxygenValue, stepValue, sleepValue) = await (heart, hrv, oxygen, steps, sleep)
-        return DailySnapshot(restingHeartRate: heartValue, hrv: hrvValue, bloodOxygen: oxygenValue.map { $0 * 100 }, steps: stepValue, sleepMinutes: sleepValue, source: .healthKit)
+        var snapshot = DailySnapshot(restingHeartRate: heartValue?.0, hrv: hrvValue?.0, bloodOxygen: oxygenValue.map { $0.0 * 100 }, steps: stepValue, sleepMinutes: sleepValue, source: .healthKit)
+        snapshot.restingHeartRateDate = heartValue?.1
+        snapshot.hrvDate = hrvValue?.1
+        snapshot.bloodOxygenDate = oxygenValue?.1
+        snapshot.stepsDate = stepValue == nil ? nil : .now
+        snapshot.sleepDate = sleepValue == nil ? nil : .now
+        authorizationMessage = [heartValue != nil, hrvValue != nil, oxygenValue != nil, stepValue != nil, sleepValue != nil].contains(true) ? "Import finished. Some measurements may be unavailable; check their dates." : "No data was available. Check Health access and try again when your iPhone is unlocked."
+        return snapshot
     }
 
-    private func latest(_ identifier: HKQuantityTypeIdentifier, unit: HKUnit) async -> Double? {
+    private func latest(_ identifier: HKQuantityTypeIdentifier, unit: HKUnit) async -> (Double, Date)? {
         let type = HKQuantityType(identifier)
         let start = Calendar.current.date(byAdding: .day, value: -1, to: .now)!
         let predicate = HKQuery.predicateForSamples(withStart: start, end: .now)
         return await withCheckedContinuation { continuation in
             let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: 1, sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)]) { _, samples, _ in
-                continuation.resume(returning: (samples?.first as? HKQuantitySample)?.quantity.doubleValue(for: unit))
+                guard let sample = samples?.first as? HKQuantitySample else { continuation.resume(returning: nil); return }
+                continuation.resume(returning: (sample.quantity.doubleValue(for: unit), sample.endDate))
             }
             store.execute(query)
         }
@@ -61,12 +69,16 @@ final class HealthStore: ObservableObject {
 
     private func sleepMinutes() async -> Int? {
         let type = HKCategoryType(.sleepAnalysis)
-        let start = Calendar.current.date(byAdding: .hour, value: -24, to: .now)!
-        let predicate = HKQuery.predicateForSamples(withStart: start, end: .now)
+        let now = Date.now
+        let noon = Calendar.current.date(bySettingHour: 12, minute: 0, second: 0, of: now)!
+        let end = now < noon ? noon : Calendar.current.date(byAdding: .day, value: 1, to: noon)!
+        let start = Calendar.current.date(byAdding: .day, value: -1, to: end)!
+        let windowEnd = min(now, end)
+        let predicate = HKQuery.predicateForSamples(withStart: start, end: windowEnd)
         return await withCheckedContinuation { continuation in
             let query = HKSampleQuery(sampleType: type, predicate: predicate, limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, samples, _ in
                 let asleep: Set<Int> = [HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue, HKCategoryValueSleepAnalysis.asleepCore.rawValue, HKCategoryValueSleepAnalysis.asleepDeep.rawValue, HKCategoryValueSleepAnalysis.asleepREM.rawValue]
-                let intervals = (samples as? [HKCategorySample] ?? []).filter { asleep.contains($0.value) }.map { (max($0.startDate, start), min($0.endDate, Date.now)) }.filter { $0.1 > $0.0 }.sorted { $0.0 < $1.0 }
+                let intervals = (samples as? [HKCategorySample] ?? []).filter { asleep.contains($0.value) }.map { (max($0.startDate, start), min($0.endDate, windowEnd)) }.filter { $0.1 > $0.0 }.sorted { $0.0 < $1.0 }
                 guard var current = intervals.first else { continuation.resume(returning: nil); return }
                 var seconds: TimeInterval = 0
                 for interval in intervals.dropFirst() {

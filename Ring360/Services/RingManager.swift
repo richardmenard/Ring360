@@ -10,30 +10,38 @@ final class RingManager: NSObject, ObservableObject {
     @Published private(set) var firmwareVersion: String?
     @Published private(set) var discoveredNames: [String] = []
 
-    private var central: CBCentralManager!
-    private var ring: CBPeripheral?
-
-    override init() {
-        super.init()
-        central = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: true])
-    }
+    private var central: CBCentralManager?
+    private var scanRequested = false
 
     func scan() {
+        guard let central else {
+            scanRequested = true
+            self.central = CBCentralManager(delegate: self, queue: .main, options: [CBCentralManagerOptionShowPowerAlertKey: true])
+            return
+        }
         guard central.state == .poweredOn else { state = .unavailable; return }
         discoveredNames = []
         state = .scanning
         central.scanForPeripherals(withServices: nil, options: [CBCentralManagerScanOptionAllowDuplicatesKey: false])
     }
 
-    func stopScanning() { central.stopScan(); state = .idle }
+    func stopScanning() { scanRequested = false; central?.stopScan(); state = .idle }
 
     // Intentionally not auto-connecting. A user must choose a discovered accessory once protocol compatibility is verified.
 }
 
 extension RingManager: CBCentralManagerDelegate {
     nonisolated func centralManagerDidUpdateState(_ central: CBCentralManager) {
+        let poweredOn = central.state == .poweredOn
+        let isSettled = central.state != .unknown && central.state != .resetting
         Task { @MainActor in
-            if central.state != .poweredOn { self.state = .unavailable }
+            if poweredOn {
+                if self.scanRequested { self.scanRequested = false; self.scan() }
+                else if self.state == .unavailable { self.state = .idle }
+            } else if isSettled {
+                self.scanRequested = false
+                self.state = .unavailable
+            }
         }
     }
 
@@ -42,7 +50,6 @@ extension RingManager: CBCentralManagerDelegate {
         Task { @MainActor in
             guard !self.discoveredNames.contains(name) else { return }
             self.discoveredNames.append(name)
-            self.state = .discovered(name)
         }
     }
 }

@@ -5,6 +5,8 @@ struct ContentView: View {
     @EnvironmentObject private var ring: RingManager
     @EnvironmentObject private var health: HealthStore
     @EnvironmentObject private var data: RingDataStore
+    @State private var confirmStartFresh = false
+    @State private var importing = false
 
     var body: some View {
         NavigationStack {
@@ -47,7 +49,7 @@ struct ContentView: View {
     private var deviceStatus: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Label("Oura Ring 4", systemImage: "circle.circle")
+                Label("Ring 4 · Not connected", systemImage: "circle.circle")
                     .font(.title2.bold())
                 Spacer()
                 Text("Black · Size 11").font(.caption).foregroundStyle(.secondary)
@@ -82,18 +84,33 @@ struct ContentView: View {
     private var measurements: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Measurements").font(.title2.bold())
-            MeasurementRow(name: "Resting heart rate", value: data.today?.restingHeartRate.map { "\(Int($0)) bpm" } ?? "No data")
-            MeasurementRow(name: "HRV", value: data.today?.hrv.map { "\(Int($0)) ms" } ?? "No data")
-            MeasurementRow(name: "Blood oxygen", value: data.today?.bloodOxygen.map { String(format: "%.0f%%", $0) } ?? "No data")
+            MeasurementRow(name: "Resting heart rate", value: dated(data.today?.restingHeartRate.map { "\(Int($0)) bpm" }, data.today?.restingHeartRateDate))
+            MeasurementRow(name: "HRV (SDNN)", value: dated(data.today?.hrv.map { "\(Int($0)) ms" }, data.today?.hrvDate))
+            MeasurementRow(name: "Blood oxygen", value: dated(data.today?.bloodOxygen.map { String(format: "%.0f%%", $0) }, data.today?.bloodOxygenDate))
             MeasurementRow(name: "Temperature", value: data.today?.temperatureDeviation.map { String(format: "%+.1f°", $0) } ?? "No data")
-            MeasurementRow(name: "Steps today", value: data.today?.steps.map(String.init) ?? "No data")
-            MeasurementRow(name: "Sleep in last 24 hours", value: data.today?.sleepMinutes.map { "\($0 / 60)h \($0 % 60)m" } ?? "No data")
-            if let latest = data.today { Text("Source: \(latest.source.rawValue) · imported \(latest.date.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary) }
-            if let error = data.storageError { Text(error).font(.footnote).foregroundStyle(.orange) }
-            Button("Import from HealthKit") { Task { if await health.requestAuthorization() { data.save(await health.importToday()) } } }.buttonStyle(.bordered)
+            MeasurementRow(name: "Steps today", value: dated(data.today?.steps.map(String.init), data.today?.stepsDate))
+            MeasurementRow(name: "Sleep (noon-to-noon)", value: dated(data.today?.sleepMinutes.map { "\($0 / 60)h \($0 % 60)m" }, data.today?.sleepDate))
+            if let latest = data.today { Text("Source: \(latest.source.displayName) · dates show sample or query time; older imports may lack dates.").font(.caption).foregroundStyle(.secondary) }
+            if let error = data.storageError {
+                Text(error).font(.footnote).foregroundStyle(.orange)
+                Button("Retry storage") { data.retryStorage() }
+                if let file = data.recoveryFile { ShareLink("Export saved file", item: file) }
+                Button("Start fresh…") { confirmStartFresh = true }
+            }
+            Button("Import from HealthKit") { Task { importing = true; defer { importing = false }; if await health.requestAuthorization() { data.save(await health.importToday()) } } }.buttonStyle(.bordered).disabled(data.storageError != nil || importing)
+            .alert("Start fresh?", isPresented: $confirmStartFresh) {
+                Button("Cancel", role: .cancel) { }
+                Button("Preserve backup and start fresh", role: .destructive) { data.startFresh() }
+            } message: { Text("The existing history will be preserved in a local backup. The dashboard will start empty.") }
             if let message = health.authorizationMessage { Text(message).font(.footnote).foregroundStyle(.secondary) }
         }
         .padding().background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private func dated(_ value: String?, _ date: Date?) -> String {
+        guard let value else { return "No data" }
+        guard let date else { return "\(value) · date unknown" }
+        return "\(value) · \(date.formatted(date: .abbreviated, time: .shortened))"
     }
 
     private var connection: some View {
