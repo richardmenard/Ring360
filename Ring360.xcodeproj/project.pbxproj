@@ -1,0 +1,66 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* Ring360App.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* Ring360App.swift */; };
+		A10000000000000000000002 /* RingMeasurement.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000002 /* RingMeasurement.swift */; };
+		A10000000000000000000003 /* WellnessScoring.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* WellnessScoring.swift */; };
+		A10000000000000000000004 /* RingDataStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* RingDataStore.swift */; };
+		A10000000000000000000005 /* HealthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000005 /* HealthStore.swift */; };
+		A10000000000000000000006 /* RingManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* RingManager.swift */; };
+		A10000000000000000000007 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* ContentView.swift */; };
+/* End PBXBuildFile section */
+/* Begin PBXFileReference section */
+		A20000000000000000000000 /* Ring360.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Ring360.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000001 /* Ring360App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ring360App.swift; sourceTree = "<group>"; };
+		A20000000000000000000002 /* RingMeasurement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingMeasurement.swift; sourceTree = "<group>"; };
+		A20000000000000000000003 /* WellnessScoring.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WellnessScoring.swift; sourceTree = "<group>"; };
+		A20000000000000000000004 /* RingDataStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingDataStore.swift; sourceTree = "<group>"; };
+		A20000000000000000000005 /* HealthStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthStore.swift; sourceTree = "<group>"; };
+		A20000000000000000000006 /* RingManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RingManager.swift; sourceTree = "<group>"; };
+		A20000000000000000000007 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		A20000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A20000000000000000000009 /* Ring360.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Ring360.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+/* Begin PBXGroup section */
+		A30000000000000000000000 = {isa = PBXGroup; children = (A30000000000000000000001 /* Ring360 */, A30000000000000000000002 /* Products */); sourceTree = "<group>"; };
+		A30000000000000000000001 /* Ring360 */ = {isa = PBXGroup; children = (A30000000000000000000003 /* App */, A30000000000000000000004 /* Models */, A30000000000000000000005 /* Services */, A30000000000000000000006 /* Views */, A30000000000000000000007 /* Resources */, A20000000000000000000009 /* Ring360.entitlements */); path = Ring360; sourceTree = "<group>"; };
+		A30000000000000000000002 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000000 /* Ring360.app */); name = Products; sourceTree = "<group>"; };
+		A30000000000000000000003 /* App */ = {isa = PBXGroup; children = (A20000000000000000000001 /* Ring360App.swift */); path = App; sourceTree = "<group>"; };
+		A30000000000000000000004 /* Models */ = {isa = PBXGroup; children = (A20000000000000000000002 /* RingMeasurement.swift */, A20000000000000000000003 /* WellnessScoring.swift */); path = Models; sourceTree = "<group>"; };
+		A30000000000000000000005 /* Services */ = {isa = PBXGroup; children = (A20000000000000000000004 /* RingDataStore.swift */, A20000000000000000000005 /* HealthStore.swift */, A20000000000000000000006 /* RingManager.swift */); path = Services; sourceTree = "<group>"; };
+		A30000000000000000000006 /* Views */ = {isa = PBXGroup; children = (A20000000000000000000007 /* ContentView.swift */); path = Views; sourceTree = "<group>"; };
+		A30000000000000000000007 /* Resources */ = {isa = PBXGroup; children = (A20000000000000000000008 /* Info.plist */); path = Resources; sourceTree = "<group>"; };
+/* End PBXGroup section */
+/* Begin PBXNativeTarget section */
+		A40000000000000000000000 /* Ring360 */ = {isa = PBXNativeTarget; buildConfigurationList = A60000000000000000000000 /* Build configuration list for PBXNativeTarget */; buildPhases = (A40000000000000000000001 /* Sources */, A40000000000000000000002 /* Frameworks */, A40000000000000000000003 /* Resources */); buildRules = (); dependencies = (); name = Ring360; productName = Ring360; productReference = A20000000000000000000000 /* Ring360.app */; productType = "com.apple.product-type.application"; };
+/* End PBXNativeTarget section */
+/* Begin PBXProject section */
+		A50000000000000000000000 /* Project object */ = {isa = PBXProject; attributes = { LastUpgradeCheck = 1600; TargetAttributes = { A40000000000000000000000 = { CreatedOnToolsVersion = 16.0; }; }; }; buildConfigurationList = A60000000000000000000001 /* Build configuration list for PBXProject */; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base); mainGroup = A30000000000000000000000; productRefGroup = A30000000000000000000002 /* Products */; projectDirPath = ""; projectRoot = ""; targets = (A40000000000000000000000 /* Ring360 */); };
+/* End PBXProject section */
+/* Begin PBXResourcesBuildPhase section */
+		A40000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+/* Begin PBXSourcesBuildPhase section */
+		A40000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000002, A10000000000000000000003, A10000000000000000000004, A10000000000000000000005, A10000000000000000000006, A10000000000000000000007); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+/* Begin PBXFrameworksBuildPhase section */
+		A40000000000000000000002 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+/* Begin XCBuildConfiguration section */
+		A70000000000000000000000 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; GCC_C_LANGUAGE_STANDARD = gnu17; CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Debug; };
+		A70000000000000000000001 /* Release */ = {isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; CLANG_ENABLE_OBJC_ARC = YES; GCC_C_LANGUAGE_STANDARD = gnu17; SDKROOT = iphoneos; SWIFT_VERSION = 5.0; }; name = Release; };
+		A70000000000000000000002 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_ENTITLEMENTS = Ring360/Ring360.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; DEVELOPMENT_TEAM = ""; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Ring360/Resources/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1; PRODUCT_BUNDLE_IDENTIFIER = com.ring360.app; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_STRICT_CONCURRENCY = complete; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Debug; };
+		A70000000000000000000003 /* Release */ = {isa = XCBuildConfiguration; buildSettings = { ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_ENTITLEMENTS = Ring360/Ring360.entitlements; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; DEVELOPMENT_TEAM = ""; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = Ring360/Resources/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1; PRODUCT_BUNDLE_IDENTIFIER = com.ring360.app; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_STRICT_CONCURRENCY = complete; TARGETED_DEVICE_FAMILY = "1,2"; }; name = Release; };
+/* End XCBuildConfiguration section */
+/* Begin XCConfigurationList section */
+		A60000000000000000000000 = {isa = XCConfigurationList; buildConfigurations = (A70000000000000000000002, A70000000000000000000003); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A60000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (A70000000000000000000000, A70000000000000000000001); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = A50000000000000000000000 /* Project object */;
+}

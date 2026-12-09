@@ -1,0 +1,124 @@
+import SwiftUI
+import Charts
+
+struct ContentView: View {
+    @EnvironmentObject private var ring: RingManager
+    @EnvironmentObject private var health: HealthStore
+    @EnvironmentObject private var data: RingDataStore
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    header
+                    scoreGrid
+                    measurements
+                    history
+                    deviceStatus
+                    connection
+                    disclaimer
+                }.padding()
+            }
+            .background(Color.black.ignoresSafeArea())
+            .navigationTitle("Ring360")
+            .toolbarColorScheme(.dark, for: .navigationBar)
+        }
+        .tint(.mint)
+    }
+
+    private var history: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Resting heart rate history").font(.title2.bold())
+            let points = data.snapshots.filter { $0.restingHeartRate != nil }.sorted { $0.date < $1.date }
+            if points.isEmpty {
+                Text("Import Health data on multiple days to see a trend.").font(.subheadline).foregroundStyle(.secondary)
+            } else {
+                Chart(points) { point in
+                    if let value = point.restingHeartRate {
+                        LineMark(x: .value("Date", point.date, unit: .day), y: .value("Heart rate", value))
+                        PointMark(x: .value("Date", point.date, unit: .day), y: .value("Heart rate", value))
+                    }
+                }.frame(height: 160)
+                Text("Daily snapshots · bpm · HealthKit or other labeled source").font(.caption).foregroundStyle(.secondary)
+            }
+        }.padding().background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var deviceStatus: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("Oura Ring 4", systemImage: "circle.circle")
+                    .font(.title2.bold())
+                Spacer()
+                Text("Black · Size 11").font(.caption).foregroundStyle(.secondary)
+            }
+            MeasurementRow(name: "Battery", value: ring.batteryPercent.map { "\($0)%" } ?? "Unavailable")
+            MeasurementRow(name: "Firmware version", value: ring.firmwareVersion ?? "Unavailable")
+            Text("Battery and firmware readings require a tested ring connection. No readings have been received yet.")
+                .font(.footnote).foregroundStyle(.secondary)
+        }
+        .padding().background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(Date.now.formatted(.dateTime.weekday(.wide).month().day()))
+                .font(.subheadline).foregroundStyle(.secondary)
+            Text("Your baseline")
+                .font(.largeTitle.bold())
+        }
+    }
+
+    private var scoreGrid: some View {
+        let latest = data.latest
+        return LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+            ScoreTile(card: ScoreCard(title: "Readiness", score: WellnessScoring.readiness(for: latest), subtitle: "Local estimate", isEstimated: true))
+            ScoreTile(card: ScoreCard(title: "Recovery", score: WellnessScoring.recovery(for: latest), subtitle: "Local estimate", isEstimated: true))
+            ScoreTile(card: ScoreCard(title: "Resilience", score: WellnessScoring.resilience(history: data.snapshots), subtitle: "7-day estimate", isEstimated: true))
+            ScoreTile(card: ScoreCard(title: "Sleep", score: latest?.sleepMinutes.map { min(100, Int(Double($0) / 480 * 100)) }, subtitle: "Duration-based estimate", isEstimated: true))
+        }
+    }
+
+    private var measurements: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Measurements").font(.title2.bold())
+            MeasurementRow(name: "Heart rate", value: data.latest?.restingHeartRate.map { "\(Int($0)) bpm" } ?? "No data")
+            MeasurementRow(name: "HRV", value: data.latest?.hrv.map { "\(Int($0)) ms" } ?? "No data")
+            MeasurementRow(name: "Blood oxygen", value: data.latest?.bloodOxygen.map { String(format: "%.0f%%", $0) } ?? "No data")
+            MeasurementRow(name: "Temperature", value: data.latest?.temperatureDeviation.map { String(format: "%+.1f°", $0) } ?? "No data")
+            MeasurementRow(name: "Steps today", value: data.latest?.steps.map(String.init) ?? "No data")
+            MeasurementRow(name: "Sleep in last 24 hours", value: data.latest?.sleepMinutes.map { "\($0 / 60)h \($0 % 60)m" } ?? "No data")
+            if let latest = data.latest { Text("Source: \(latest.source.rawValue)").font(.caption).foregroundStyle(.secondary) }
+            Button("Import from HealthKit") { Task { if await health.requestAuthorization() { data.save(await health.importToday()) } } }.buttonStyle(.bordered)
+            if let message = health.authorizationMessage { Text(message).font(.footnote).foregroundStyle(.secondary) }
+        }
+        .padding().background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var connection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Ring connection").font(.title2.bold())
+            Text(statusText).foregroundStyle(.secondary)
+            Button("Scan nearby Bluetooth devices") { ring.scan() }.buttonStyle(.borderedProminent)
+            Button("Stop scan") { ring.stopScanning() }.buttonStyle(.bordered)
+            if !ring.discoveredNames.isEmpty {
+                Text("Found: \(ring.discoveredNames.joined(separator: ", "))").font(.footnote).foregroundStyle(.secondary)
+            }
+            Text("Direct Oura synchronization is not enabled until protocol compatibility is tested on this iPhone.")
+                .font(.footnote).foregroundStyle(.orange)
+        }
+        .padding().background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20))
+    }
+
+    private var statusText: String {
+        switch ring.state { case .idle: return "Not scanning"; case .unavailable: return "Bluetooth unavailable"; case .scanning: return "Scanning (read-only)"; case .discovered(let name): return "Discovered \(name)"; case .connected(let name): return "Connected to \(name)"; case .error(let message): return message }
+    }
+
+    private var disclaimer: some View { Text("Ring360 keeps local snapshots on this device. Scores are independent estimates, not medical advice or Oura scores. Sample and estimated data are always labeled.").font(.footnote).foregroundStyle(.secondary) }
+}
+
+private struct ScoreTile: View {
+    let card: ScoreCard
+    var body: some View { VStack(alignment: .leading, spacing: 12) { Text(card.title).foregroundStyle(.secondary); Text(card.score.map(String.init) ?? "—").font(.system(size: 42, weight: .bold, design: .rounded)); Text(card.subtitle).font(.caption).foregroundStyle(card.isEstimated ? .orange : .secondary) }.frame(maxWidth: .infinity, alignment: .leading).padding().background(.white.opacity(0.07), in: RoundedRectangle(cornerRadius: 20)) }
+}
+private struct MeasurementRow: View { let name: String; let value: String; var body: some View { HStack { Text(name); Spacer(); Text(value).foregroundStyle(.secondary) }.font(.subheadline) } }
